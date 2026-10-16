@@ -12,11 +12,11 @@
 <meta property="og:locale" content="ru_RU">
 <meta property="og:title" content="SoiLink — Умный мониторинг почвы для аграриев">
 <meta property="og:description" content="Комплекс IoT-датчиков и AI-аналитика, предотвращающие истощение земель. Экономим воду и удобрения, управляя полем на основе точных данных.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='7' fill='%230A6CFF'/%3E%3Cpath d='M12 4.2c-4.2 3-7 7-7 11a7 7 0 0 0 14 0c0-4-2.8-8-7-11Z' stroke='white' stroke-width='1.8' stroke-linejoin='round' fill='none'/%3E%3Cpath d='M8.5 17.5 15 9' stroke='white' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230071E3'/%3E%3Cg transform='translate(5 5) scale(.58)' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z'/%3E%3Cpath d='M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.26/dist/lenis.css">
 <link rel="stylesheet" href="css/styles.css">
 <script src="js/i18n.js"></script>
@@ -30,7 +30,7 @@
   <div class="container header-inner">
     <a class="logo" href="#top" aria-label="SoiLink — на главную" data-en-aria-label="SoiLink — home">
       <span class="logo-mark" aria-hidden="true">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 4c-4.2 3-7 7-7 11a7 7 0 0 0 14 0c0-4-2.8-8-7-11Z" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.5 17.5 15 9" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
       </span>
       SoiLink
     </a>
@@ -66,55 +66,44 @@
     <div class="hero-veil" aria-hidden="true"></div>
 
     <div class="container hero-inner">
-      <a class="hero-pill" href="#invest"><span class="live-dot" aria-hidden="true"></span><span data-en="Pre-seed round open">Открыт pre-seed раунд</span></a>
       <h1 class="hero-title">
         <span class="hero-line" data-split data-en="Smart soil monitoring">Умный мониторинг почвы</span>
         <span class="hero-line"><span data-split data-en="for">для</span> <span class="rotator" data-words="аграриев,агрономов,фермеров" data-en-data-words="farmers,agronomists,growers"><span class="rotator-word" data-en="farmers">аграриев</span></span></span>
       </h1>
       <p class="hero-sub" data-en="IoT soil sensors and AI analytics that prevent land degradation. Save water and fertilizer with precise field data.">Комплекс IoT-датчиков и AI-аналитика, предотвращающие истощение земель. Экономим воду и удобрения, управляя полем на основе точных данных.</p>
       <div class="hero-actions">
-        <a class="btn btn-primary btn-lg" href="#contact" data-magnet data-en="Request a pilot launch">Запросить пилотный запуск</a>
-        <a class="btn btn-outline btn-lg" href="#invest" data-magnet data-en="Become an investor">Стать инвестором</a>
+        <a class="btn btn-primary btn-lg" href="#contact" data-en="Request a pilot launch">Запросить пилотный запуск</a>
+        <a class="btn btn-outline btn-lg" href="#invest" data-en="Become an investor">Стать инвестором</a>
       </div>
     </div>
 
     <!-- Scenario cards -->
     <div class="container">
       <div class="scenario-frame">
-        <div class="frame-bar" aria-hidden="true">
-          <span class="dot"></span><span class="dot"></span><span class="dot"></span>
-          <span class="tab tab-active"><span class="live-dot live-dot-sm"></span><span data-en="Field 3, sensor A-12">Поле №3, датчик A-12</span></span>
-          <span class="tab" data-en="Moisture map">Карта влажности</span>
-          <span class="tab" data-en="Weekly report">Отчёт за неделю</span>
-        </div>
-
         <div class="telemetry" aria-label="Живые показания датчика A-12" data-en-aria-label="Live readings from sensor A-12">
           <div class="tele-cell">
             <span class="tele-label" data-en="Moisture">Влажность</span>
             <span class="tele-value"><span class="tele-num" data-tele="moisture" data-min="21" data-max="27" data-decimals="1">24,3</span><span class="tele-unit">%</span></span>
-            <span class="tele-bar"><i style="width:55%"></i></span>
           </div>
           <div class="tele-cell">
             <span class="tele-label" data-en="Soil pH">pH почвы</span>
             <span class="tele-value"><span class="tele-num" data-tele="ph" data-min="6.2" data-max="6.8" data-decimals="2">6,44</span></span>
-            <span class="tele-bar"><i style="width:40%"></i></span>
           </div>
           <div class="tele-cell">
             <span class="tele-label" data-en="Temperature">Температура</span>
             <span class="tele-value"><span class="tele-num" data-tele="temp" data-min="16" data-max="21" data-decimals="1">18,6</span><span class="tele-unit">°C</span></span>
-            <span class="tele-bar"><i style="width:52%"></i></span>
           </div>
           <div class="tele-cell tele-chart-cell">
             <span class="tele-label" data-en="Moisture, last 24 h">Влажность за 24 ч</span>
             <svg class="tele-chart" viewBox="0 0 240 56" preserveAspectRatio="none" aria-hidden="true">
               <defs>
                 <linearGradient id="teleFill" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#0a6cff" stop-opacity="0.3"/>
-                  <stop offset="100%" stop-color="#0a6cff" stop-opacity="0"/>
+                  <stop offset="0%" stop-color="#0071e3" stop-opacity="0.18"/>
+                  <stop offset="100%" stop-color="#0071e3" stop-opacity="0"/>
                 </linearGradient>
               </defs>
               <path class="tele-area" fill="url(#teleFill)" d=""/>
-              <path class="tele-line" fill="none" stroke="#0a6cff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d=""/>
+              <path class="tele-line" fill="none" stroke="#0071e3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d=""/>
             </svg>
           </div>
         </div>
@@ -123,19 +112,16 @@
           <article class="scenario-card card-primary">
             <p class="cmd">/irrigation</p>
             <p class="cmd-text" data-decrypt data-en="“Root-zone moisture is below 25%. Irrigate sector 3 for 40&nbsp;minutes before noon.”">«Влажность в корневой зоне ниже 25%. Запустите полив сектора 3 на 40&nbsp;минут до полудня».</p>
-            <p class="cmd-result"><strong data-en="Result:">Результат:</strong> <span data-en="zero water overuse, crops protected from drought.">ноль перерасхода воды, растения защищены от засухи.</span></p>
           </article>
 
           <article class="scenario-card">
             <p class="cmd">/fertilizer</p>
             <p class="cmd-text" data-decrypt data-en="“Nitrogen deficit at 30&nbsp;cm depth. Recommended: ammonium nitrate (30-0-0).”">«Дефицит азота на глубине 30&nbsp;см. Рекомендовано: аммиачная селитра (30-0-0)».</p>
-            <p class="cmd-result"><strong data-en="Result:">Результат:</strong> <span data-en="targeted fertilizer application instead of treating the whole field blind.">точечное внесение удобрений вместо обработки всего поля вслепую.</span></p>
           </article>
 
           <article class="scenario-card">
             <p class="cmd">/alerts</p>
             <p class="cmd-text" data-decrypt data-en="“Risk of salinization and mineral leaching.”">«Риск засоления и вымывания минералов».</p>
-            <p class="cmd-result"><strong data-en="Result:">Результат:</strong> <span data-en="soil degradation flagged weeks before any visible signs.">предупреждение деградации почвы за недели до появления внешних признаков.</span></p>
           </article>
         </div>
       </div>
@@ -317,10 +303,16 @@
   <div class="container footer-inner">
     <a class="logo logo-footer" href="#top">
       <span class="logo-mark" aria-hidden="true">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 4c-4.2 3-7 7-7 11a7 7 0 0 0 14 0c0-4-2.8-8-7-11Z" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.5 17.5 15 9" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
       </span>
       SoiLink
     </a>
+    <nav class="footer-links" aria-label="Ссылки в подвале" data-en-aria-label="Footer links">
+      <a href="#product" data-en="Product">О продукте</a>
+      <a href="#architecture" data-en="How it works">Архитектура</a>
+      <a href="#invest" data-en="Investors">Инвесторам</a>
+      <a href="/privacy.html" data-en="Privacy">Конфиденциальность</a>
+    </nav>
     <p>© <span id="year"></span> SoiLink. <span data-en="All rights reserved.">Все права защищены.</span></p>
   </div>
 </footer>

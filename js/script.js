@@ -6,8 +6,7 @@
 //
 // Several effects are vanilla ports of React Bits components
 // (https://github.com/DavidHDev/react-bits): RotatingText, SplitText,
-// ScrollReveal, Counter, CountUp, DecryptedText, Magnet and
-// SpotlightCard. React Bits © David Haz — MIT + Commons Clause.
+// ScrollReveal, Counter, CountUp and DecryptedText. React Bits © David Haz — MIT + Commons Clause.
 //
 // Everything degrades: without JS or the CDN scripts the page shows its final
 // state; with prefers-reduced-motion there is no smooth scroll, no WebGL and
@@ -120,17 +119,6 @@ window.addEventListener('scroll', () => {
 }, { passive: true });
 updateScrollState();
 
-// SpotlightCard — a light pool follows the cursor inside each AI card
-if (canHover) {
-  document.querySelectorAll('.scenario-card').forEach((card) => {
-    card.addEventListener('pointermove', (event) => {
-      const r = card.getBoundingClientRect();
-      card.style.setProperty('--mx', `${event.clientX - r.left}px`);
-      card.style.setProperty('--my', `${event.clientY - r.top}px`);
-    });
-  });
-}
-
 // Screenshot placeholders — until the real product screens are dropped into
 // assets/, show a labelled placeholder instead of a broken-image icon.
 document.querySelectorAll('.shot-frame img').forEach((img) => {
@@ -197,14 +185,10 @@ const sensors = Array.from(document.querySelectorAll('[data-tele]')).map((el) =>
     decimals: parseInt(el.dataset.decimals || '1', 10),
     value: parseFloat(el.textContent.replace(',', '.')) || (min + max) / 2,
     render: createRoller(el),
-    bar: el.closest('.tele-cell').querySelector('.tele-bar i'),
   };
 });
 
-const paintSensor = (s) => {
-  s.render(fmtNum(s.value, s.decimals));
-  if (s.bar) s.bar.style.width = `${((s.value - s.min) / (s.max - s.min)) * 100}%`;
-};
+const paintSensor = (s) => s.render(fmtNum(s.value, s.decimals));
 sensors.forEach(paintSensor);
 
 // Values drift within a plausible band so the panel reads as a real feed.
@@ -300,7 +284,6 @@ function initMotion() {
   heroIntro();
   initRotator(document.querySelector('.rotator'));
   initDecrypt(introStartedAt);
-  initMagnets();
   initHeadingReveals();
   initScrollReveal(document.querySelector('[data-scroll-reveal]'));
   initCountUp();
@@ -325,7 +308,6 @@ function heroIntro() {
     });
   }
 
-  tl.from('.hero-pill', { y: 14, opacity: 0, duration: 0.6 }, 0);
   if (chars.length) {
     tl.from(chars, { yPercent: 70, opacity: 0, duration: 0.9, stagger: 0.022 }, 0.1);
   } else {
@@ -468,37 +450,6 @@ function initDecrypt(introStartedAt) {
   });
 }
 
-// ---------- Magnet: hero CTAs lean toward the cursor ----------
-function initMagnets() {
-  if (!canHover) return;
-  document.querySelectorAll('[data-magnet]').forEach((el) => {
-    const xTo = gsap.quickTo(el, 'x', { duration: 0.5, ease: 'power3.out' });
-    const yTo = gsap.quickTo(el, 'y', { duration: 0.5, ease: 'power3.out' });
-    const pad = 70;
-    const strength = 5;
-    let active = false;
-
-    window.addEventListener('pointermove', (event) => {
-      const r = el.getBoundingClientRect();
-      // measure from the resting centre so the pull doesn't feed back on itself
-      const cx = r.left + r.width / 2 - gsap.getProperty(el, 'x');
-      const cy = r.top + r.height / 2 - gsap.getProperty(el, 'y');
-      const dx = event.clientX - cx;
-      const dy = event.clientY - cy;
-      const inside = Math.abs(dx) < r.width / 2 + pad && Math.abs(dy) < r.height / 2 + pad;
-      if (inside) {
-        active = true;
-        xTo(dx / strength);
-        yTo(dy / strength);
-      } else if (active) {
-        active = false;
-        xTo(0);
-        yTo(0);
-      }
-    }, { passive: true });
-  });
-}
-
 // ---------- Section headings: masked line reveal (SplitText lines) ----------
 function initHeadingReveals() {
   if (hasSplit) {
@@ -536,11 +487,6 @@ function initScrollReveal(el) {
   if (!el || !hasSplit) return;
   const { words } = SplitText.create(el, { type: 'words' });
 
-  gsap.fromTo(el, { rotate: 2.5, transformOrigin: '0% 50%' }, {
-    rotate: 0,
-    ease: 'none',
-    scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom 55%', scrub: true },
-  });
   gsap.fromTo(words, { opacity: 0.1, filter: 'blur(6px)' }, {
     opacity: 1,
     filter: 'blur(0px)',
@@ -727,11 +673,11 @@ async function initVanta() {
 
   // Hero: a field of sensors in perspective, rolling gently like terrain
   mountVanta(document.getElementById('heroBg'), VANTA.DOTS, {
-    color: 0x0a6cff,
-    color2: 0x7ec4ff,
+    color: 0x0071e3,
+    color2: 0x9cc8f5,
     backgroundColor: 0xffffff,
-    size: 2.6,
-    spacing: 32,
+    size: 2.2,
+    spacing: 34,
     showLines: false,
   });
 }
