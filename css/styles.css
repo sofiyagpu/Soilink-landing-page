@@ -580,6 +580,7 @@ p { margin: 0 0 1em; }
   position: relative;
   background: var(--card);
   border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
   overflow: hidden;
   box-shadow: var(--shadow-pop);
 }
@@ -591,7 +592,6 @@ p { margin: 0 0 1em; }
 }
 
 .shot-frame-browser {
-  border-radius: var(--radius-lg);
   transform-origin: 50% 0%;
   will-change: transform;
 }
@@ -952,6 +952,8 @@ p { margin: 0 0 1em; }
   font-size: 13.5px;
   color: var(--ink-soft);
 }
+
+.form-email { color: var(--blue-700); text-decoration: underline; text-underline-offset: 2px; }
 
 .form-privacy {
   margin: 10px 0 0;
