@@ -1,5 +1,8 @@
-// Hide the hero until GSAP has set its intro start state (no flash of the
-// final layout). Failsafe: if the libraries never load, show it anyway.
+// Marks the page as JS-driven so [data-reveal] blocks start hidden and fade up
+// on scroll (no flash of the final layout). Failsafe: if script.js never runs,
+// show everything anyway.
 // Loaded synchronously in <head>; kept external so the CSP can forbid inline scripts.
-document.documentElement.classList.add('js-intro');
-setTimeout(function () { document.documentElement.classList.remove('js-intro'); }, 2500);
+document.documentElement.classList.add('js');
+setTimeout(function () {
+  if (!window.soilinkReady) document.documentElement.classList.remove('js');
+}, 2500);

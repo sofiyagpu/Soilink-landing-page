@@ -1,66 +1,37 @@
-// SoiLink landing page interactions
-//
-// Motion stack: Lenis (smooth scroll) + GSAP (ScrollTrigger, SplitText),
-// with three.js + Vanta lazy-loaded for the backgrounds (DOTS in the hero,
-// NET behind the investor section).
-//
-// Several effects are vanilla ports of React Bits components
-// (https://github.com/DavidHDev/react-bits): RotatingText, SplitText,
-// ScrollReveal, Counter, CountUp and DecryptedText. React Bits © David Haz — MIT + Commons Clause.
-//
-// Everything degrades: without JS or the CDN scripts the page shows its final
-// state; with prefers-reduced-motion there is no smooth scroll, no WebGL and
-// no scroll-driven motion.
+// SoiLink landing page interactions — no libraries.
+// Motion is laconic and one-time: the hero fades up in CSS, blocks fade up
+// once when they reach the screen, stats count up once. The only loop is the
+// sensor widget drifting like a live feed. prefers-reduced-motion turns all
+// of it off (the HTML already holds the final values).
+
+window.soilinkReady = true;
 
 const root = document.documentElement;
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-const hasGSAP = typeof window.gsap !== 'undefined' && typeof window.ScrollTrigger !== 'undefined';
-const hasSplit = hasGSAP && typeof window.SplitText !== 'undefined';
-// If the <head> failsafe already revealed the hero, don't hide it again.
-const introStillHidden = root.classList.contains('js-intro');
-const releaseIntro = () => root.classList.remove('js-intro');
 // <html lang> is set by js/i18n.js; t() picks the string for it.
-const isEn = root.lang === 'en';
-const t = (ru, en) => (isEn ? en : ru);
-
-const VANTA_SRC = {
-  three: 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js',
-  dots: 'https://cdn.jsdelivr.net/npm/vanta@0.5.24/dist/vanta.dots.min.js',
-};
+const t = (ru, en) => (root.lang === 'en' ? en : ru);
+const fmtNum = (n, decimals) => n.toLocaleString(root.lang, { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
 
 document.getElementById('year').textContent = new Date().getFullYear();
 
-/* =========================================================
-   Basics (no library needed)
-   ========================================================= */
-
-// Mobile nav toggle
+/* ---------- Mobile nav ---------- */
 const navToggle = document.getElementById('navToggle');
 const mobileNav = document.getElementById('mobileNav');
+const setNav = (open) => {
+  mobileNav.classList.toggle('open', open);
+  navToggle.setAttribute('aria-expanded', String(open));
+  navToggle.setAttribute('aria-label', open ? t('Закрыть меню', 'Close menu') : t('Открыть меню', 'Open menu'));
+};
+navToggle.addEventListener('click', () => setNav(!mobileNav.classList.contains('open')));
+mobileNav.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => setNav(false)));
 
-navToggle.addEventListener('click', () => {
-  const isOpen = mobileNav.classList.toggle('open');
-  navToggle.setAttribute('aria-expanded', String(isOpen));
-  navToggle.setAttribute('aria-label', isOpen ? t('Закрыть меню', 'Close menu') : t('Открыть меню', 'Open menu'));
-});
-
-mobileNav.querySelectorAll('a').forEach((link) => {
-  link.addEventListener('click', () => {
-    mobileNav.classList.remove('open');
-    navToggle.setAttribute('aria-expanded', 'false');
-    navToggle.setAttribute('aria-label', t('Открыть меню', 'Open menu'));
-  });
-});
-
-// Pitch deck form — submits to Formspree (see action= on the <form>)
+/* ---------- Pitch deck form — submits to Formspree (see action= on the <form>) ---------- */
 const pitchForm = document.getElementById('pitchForm');
 const formNote = document.getElementById('formNote');
 const submitBtn = pitchForm.querySelector('button[type="submit"]');
 
 pitchForm.addEventListener('submit', async (event) => {
   event.preventDefault();
-
   if (!pitchForm.checkValidity()) {
     pitchForm.reportValidity();
     return;
@@ -75,7 +46,6 @@ pitchForm.addEventListener('submit', async (event) => {
       body: new FormData(pitchForm),
       headers: { Accept: 'application/json' },
     });
-
     if (response.ok) {
       formNote.textContent = t('Спасибо! Мы свяжемся с вами в ближайшее время и вышлем Pitch Deck.', 'Thank you! We’ll be in touch shortly and send you the pitch deck.');
       pitchForm.reset();
@@ -89,54 +59,14 @@ pitchForm.addEventListener('submit', async (event) => {
   }
 });
 
-// Header state, scroll progress and the current-section nav highlight
-// (native scroll events fire under Lenis too). The highlight checks which
-// section crosses the middle of the screen — this also holds while the
-// architecture section is pinned, since it then sits right there.
+/* ---------- Header: solid once the page scrolls ---------- */
 const header = document.getElementById('siteHeader');
-const progressBar = document.getElementById('scrollProgress');
-const navTargets = Array.from(document.querySelectorAll('.nav a[href^="#"]'))
-  .map((link) => ({ link, section: document.querySelector(link.getAttribute('href')) }))
-  .filter((t) => t.section);
-let scrollTicking = false;
-const updateScrollState = () => {
-  const y = window.scrollY;
-  const max = document.documentElement.scrollHeight - window.innerHeight;
-  const mid = window.innerHeight / 2;
-  header.classList.toggle('is-scrolled', y > 8);
-  progressBar.style.transform = `scaleX(${max > 0 ? Math.min(1, y / max) : 0})`;
-  navTargets.forEach(({ link, section }) => {
-    const r = section.getBoundingClientRect();
-    link.classList.toggle('is-current', r.top <= mid && r.bottom > mid);
-  });
-  scrollTicking = false;
-};
-window.addEventListener('scroll', () => {
-  if (!scrollTicking) {
-    scrollTicking = true;
-    requestAnimationFrame(updateScrollState);
-  }
-}, { passive: true });
-updateScrollState();
+const updateHeader = () => header.classList.toggle('is-scrolled', window.scrollY > 8);
+window.addEventListener('scroll', updateHeader, { passive: true });
+updateHeader();
 
-// Screenshot placeholders — until the real product screens are dropped into
-// assets/, show a labelled placeholder instead of a broken-image icon.
-document.querySelectorAll('.shot-frame img').forEach((img) => {
-  const markMissing = () => {
-    img.closest('.shot-frame').classList.add('is-missing');
-    img.removeAttribute('alt');
-  };
-  img.addEventListener('error', markMissing);
-  if (img.complete && img.naturalWidth === 0) markMissing();
-});
-
-/* =========================================================
-   Live telemetry — Counter (odometer digits) + sparkline
-   ========================================================= */
-
-const fmtNum = (n, decimals) => n.toLocaleString(root.lang, { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
-
-// Counter: each digit is a 0–9 strip that rolls to its value.
+/* ---------- Live sensor widget — odometer digits ---------- */
+// Each digit is a 0–9 strip that rolls to its value.
 function createRoller(el) {
   let shape = '';
   return (text) => {
@@ -187,34 +117,33 @@ const sensors = Array.from(document.querySelectorAll('[data-tele]')).map((el) =>
     render: createRoller(el),
   };
 });
-
 const paintSensor = (s) => s.render(fmtNum(s.value, s.decimals));
 sensors.forEach(paintSensor);
 
-// Values drift within a plausible band so the panel reads as a real feed.
-const driftSensors = () => {
-  if (document.hidden) return;
-  sensors.forEach((s) => {
-    const step = (Math.random() - 0.5) * (s.max - s.min) * 0.2;
-    s.value = Math.min(s.max, Math.max(s.min, s.value + step));
-    paintSensor(s);
-  });
-};
-if (!reduceMotion && sensors.length) setInterval(driftSensors, 2400);
+// Values drift within a plausible band so the widget reads as a real feed.
+if (!reduceMotion && sensors.length) {
+  setInterval(() => {
+    if (document.hidden) return;
+    sensors.forEach((s) => {
+      const step = (Math.random() - 0.5) * (s.max - s.min) * 0.2;
+      s.value = Math.min(s.max, Math.max(s.min, s.value + step));
+      paintSensor(s);
+    });
+  }, 2400);
+}
 
-// Sparkline for the 24h chart
-const teleChart = document.querySelector('.tele-chart');
-if (teleChart) {
+/* ---------- 24 h moisture sparkline ---------- */
+const chart = document.querySelector('.chart');
+if (chart) {
   const w = 240;
-  const h = 56;
+  const h = 64;
   const points = 26;
-  const vals = [];
+  const coords = [];
   let v = 0.5;
   for (let i = 0; i < points; i++) {
-    v = Math.min(0.92, Math.max(0.12, v + (Math.random() - 0.48) * 0.22));
-    vals.push(v);
+    v = Math.min(0.9, Math.max(0.15, v + (Math.random() - 0.48) * 0.22));
+    coords.push([(i / (points - 1)) * w, h - v * h]);
   }
-  const coords = vals.map((val, i) => [(i / (points - 1)) * w, h - val * h]);
   // smooth the path with midpoint curves
   let d = `M ${coords[0][0].toFixed(1)} ${coords[0][1].toFixed(1)}`;
   for (let i = 1; i < coords.length; i++) {
@@ -222,462 +151,36 @@ if (teleChart) {
     const [cx, cy] = coords[i];
     d += ` Q ${px.toFixed(1)} ${py.toFixed(1)} ${((px + cx) / 2).toFixed(1)} ${((py + cy) / 2).toFixed(1)}`;
   }
-  d += ` T ${coords[coords.length - 1][0].toFixed(1)} ${coords[coords.length - 1][1].toFixed(1)}`;
-
-  teleChart.querySelector('.tele-line').setAttribute('d', d);
-  teleChart.querySelector('.tele-area').setAttribute('d', `${d} L ${w} ${h} L 0 ${h} Z`);
+  d += ` T ${w} ${coords[points - 1][1].toFixed(1)}`;
+  chart.querySelector('.chart-line').setAttribute('d', d);
+  chart.querySelector('.chart-area').setAttribute('d', `${d} L ${w} ${h} L 0 ${h} Z`);
 }
 
-/* =========================================================
-   Motion layer (GSAP + Lenis)
-   ========================================================= */
-
-if (hasGSAP) {
-  initMotion();
-} else {
-  releaseIntro();
-}
-
-function initMotion() {
-  gsap.registerPlugin(ScrollTrigger);
-  if (hasSplit) gsap.registerPlugin(SplitText);
-
-  // ---------- Lenis smooth scroll, driven by GSAP's ticker ----------
-  if (!reduceMotion && typeof window.Lenis !== 'undefined') {
-    const lenis = new Lenis({ lerp: 0.1 });
-    lenis.on('scroll', ScrollTrigger.update);
-    gsap.ticker.add((time) => lenis.raf(time * 1000));
-    gsap.ticker.lagSmoothing(0);
-
-    // Anchor links glide with Lenis. Positions are measured here rather than
-    // by Lenis so the pinned architecture section lands at its pin start.
-    const anchorY = (el) => {
-      if (el.id === 'top') return 0;
-      const pinned = ScrollTrigger.getAll().find((t) => t.pin === el);
-      if (pinned) return pinned.start;
-      return el.getBoundingClientRect().top + window.scrollY - header.offsetHeight;
-    };
-    document.addEventListener('click', (event) => {
-      const link = event.target.closest('a[href^="#"]');
-      const target = link && link.hash.length > 1 && document.querySelector(link.hash);
-      if (!target) return;
-      event.preventDefault();
-      lenis.scrollTo(anchorY(target));
-      history.replaceState(null, '', link.hash);
-    });
-  }
-
-  // Layout shifts once web fonts land — re-measure every trigger.
-  if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(() => ScrollTrigger.refresh());
-  }
-
-  const mm = gsap.matchMedia();
-  initArchitecture(mm);
-
-  if (reduceMotion) {
-    releaseIntro();
-    return;
-  }
-
-  const introStartedAt = performance.now();
-  heroIntro();
-  initRotator(document.querySelector('.rotator'));
-  initDecrypt(introStartedAt);
-  initHeadingReveals();
-  initScrollReveal(document.querySelector('[data-scroll-reveal]'));
-  initCountUp();
-  initShowcase(mm);
-  ScrollTrigger.sort();
-
-  if (document.readyState === 'complete') initVanta();
-  else window.addEventListener('load', initVanta, { once: true });
-}
-
-// ---------- Hero intro: the page's one orchestrated moment ----------
-function heroIntro() {
-  if (!introStillHidden) return;
-
-  const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
-
-  // SplitText — the headline assembles letter by letter
-  let chars = [];
-  if (hasSplit) {
-    document.querySelectorAll('.hero-title [data-split]').forEach((el) => {
-      chars = chars.concat(SplitText.create(el, { type: 'words,chars' }).chars);
-    });
-  }
-
-  if (chars.length) {
-    tl.from(chars, { yPercent: 70, opacity: 0, duration: 0.9, stagger: 0.022 }, 0.1);
-  } else {
-    tl.from('.hero-title', { y: 30, opacity: 0, duration: 0.9 }, 0.1);
-  }
-  tl.from('.rotator', { scale: 0.6, opacity: 0, duration: 0.9, ease: 'back.out(1.8)' }, 0.55)
-    .from('.hero-sub', { y: 18, opacity: 0, duration: 0.8 }, 0.6)
-    .from('.hero-actions', { y: 18, opacity: 0, duration: 0.8 }, 0.72)
-    .from('.scenario-frame', { y: 90, opacity: 0, scale: 0.96, duration: 1.3, ease: 'expo.out' }, 0.82)
-    .add(() => driftSensorsOnce(), 1.3);
-
-  // gsap.from() has already applied the start state, so the guard can go
-  releaseIntro();
-}
-
-function driftSensorsOnce() {
-  sensors.forEach((s) => {
-    s.value = Math.min(s.max, Math.max(s.min, s.value + (Math.random() - 0.5) * (s.max - s.min) * 0.3));
-    paintSensor(s);
-  });
-}
-
-// ---------- RotatingText: аграриев → агрономов → фермеров ----------
-function initRotator(box) {
-  if (!box) return;
-  const words = box.dataset.words.split(',');
-  let index = 0;
-  let heroVisible = true;
-
-  ScrollTrigger.create({
-    trigger: '.hero',
-    start: 'top bottom',
-    end: 'bottom top',
-    onToggle: (self) => { heroVisible = self.isActive; },
-  });
-
-  const build = (text) => {
-    const word = document.createElement('span');
-    word.className = 'rotator-word';
-    for (const ch of text) {
-      const c = document.createElement('span');
-      c.className = 'rotator-char';
-      c.textContent = ch;
-      word.appendChild(c);
-    }
-    return word;
+/* ---------- One-time reveals + count-up ---------- */
+// The final number lives in the HTML; the count-up only rewinds to zero and
+// plays back up once, so the real figures show if this never runs.
+function countUp(el) {
+  const target = parseFloat(el.dataset.countTo);
+  if (!Number.isFinite(target)) return;
+  const decimals = parseInt(el.dataset.decimals || '0', 10);
+  const prefix = el.dataset.prefix || '';
+  const start = performance.now();
+  const duration = 1600;
+  const frame = (now) => {
+    const p = Math.min(1, (now - start) / duration);
+    const eased = 1 - Math.pow(2, -10 * p); // expo out
+    el.textContent = prefix + fmtNum(target * (p === 1 ? 1 : eased), decimals);
+    if (p < 1) requestAnimationFrame(frame);
   };
-
-  let current = build(words[0]);
-  box.replaceChildren(current);
-
-  const swap = () => {
-    index = (index + 1) % words.length;
-    const next = build(words[index]);
-    const cs = getComputedStyle(box);
-    const padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
-
-    // The incoming word sits on top of the outgoing one while the chip resizes
-    Object.assign(next.style, { position: 'absolute', left: cs.paddingLeft, top: cs.paddingTop });
-    box.appendChild(next);
-    const fromW = box.offsetWidth;
-    const toW = next.offsetWidth + padX;
-    const outgoing = current;
-    current = next;
-
-    gsap.timeline({
-      onComplete: () => {
-        outgoing.remove();
-        next.removeAttribute('style');
-        gsap.set(box, { clearProps: 'width' });
-      },
-    })
-      .set(box, { width: fromW })
-      .to(outgoing.children, { yPercent: -120, opacity: 0, duration: 0.4, ease: 'power3.in', stagger: 0.018 }, 0)
-      .to(box, { width: toW, duration: 0.6, ease: 'power3.inOut' }, 0.15)
-      .fromTo(next.children,
-        { yPercent: 110, opacity: 0 },
-        { yPercent: 0, opacity: 1, duration: 0.65, ease: 'back.out(1.5)', stagger: 0.024 }, 0.28);
-  };
-
-  const loop = () => {
-    if (heroVisible && !document.hidden) swap();
-    gsap.delayedCall(2.6, loop);
-  };
-  gsap.delayedCall(3.4, loop);
+  requestAnimationFrame(frame);
 }
 
-// ---------- DecryptedText: AI commands resolve out of noise ----------
-function initDecrypt(introStartedAt) {
-  const POOL = t('абвгдежзиклмнопрстуфхцчшщэюя', 'abcdefghijklmnopqrstuvwxyz') + '0123456789';
-  const KEEP = /[\s«»“”().,:%\-–—/]/;
-
-  document.querySelectorAll('[data-decrypt]').forEach((el, i) => {
-    const text = el.textContent;
-    const chars = Array.from(text);
-    const sr = document.createElement('span');
-    sr.className = 'sr-only';
-    sr.textContent = text;
-    const visual = document.createElement('span');
-    visual.setAttribute('aria-hidden', 'true');
-    el.replaceChildren(sr, visual);
-
-    let revealed = 0;
-    const paint = () => {
-      const rest = chars.slice(revealed)
-        .map((c) => (KEEP.test(c) ? c : POOL[(Math.random() * POOL.length) | 0]))
-        .join('');
-      visual.textContent = chars.slice(0, revealed).join('');
-      if (rest) {
-        const s = document.createElement('span');
-        s.className = 'is-scrambled';
-        s.textContent = rest;
-        visual.appendChild(s);
-      }
-    };
-    paint();
-
-    const play = () => {
-      // Lock the final height so lines don't jump while glyph widths churn
-      visual.textContent = text;
-      el.style.minHeight = `${el.offsetHeight}px`;
-      paint();
-      const timer = setInterval(() => {
-        revealed = Math.min(chars.length, revealed + 2);
-        paint();
-        if (revealed === chars.length) clearInterval(timer);
-      }, 28);
-    };
-
-    ScrollTrigger.create({
-      trigger: el,
-      start: 'top 92%',
-      once: true,
-      onEnter: () => {
-        // Cards visible on load wait for the frame to rise, then go in turn
-        const wait = Math.max(0, 1500 - (performance.now() - introStartedAt));
-        setTimeout(play, wait + i * 260);
-      },
-    });
+const io = new IntersectionObserver((entries) => {
+  entries.forEach((entry) => {
+    if (!entry.isIntersecting) return;
+    entry.target.classList.add('is-in');
+    if (!reduceMotion) entry.target.querySelectorAll('[data-count-to]').forEach(countUp);
+    io.unobserve(entry.target);
   });
-}
-
-// ---------- Section headings: masked line reveal (SplitText lines) ----------
-function initHeadingReveals() {
-  if (hasSplit) {
-    document.querySelectorAll('[data-reveal-lines]').forEach((el) => {
-      SplitText.create(el, {
-        type: 'lines',
-        mask: 'lines',
-        linesClass: 'split-line',
-        autoSplit: true,
-        onSplit: (self) => gsap.from(self.lines, {
-          yPercent: 110,
-          duration: 1,
-          ease: 'power4.out',
-          stagger: 0.1,
-          scrollTrigger: { trigger: el, start: 'top 88%', once: true },
-        }),
-      });
-    });
-  }
-
-  document.querySelectorAll('[data-reveal]').forEach((el) => {
-    gsap.from(el, {
-      y: 26,
-      opacity: 0,
-      duration: 0.9,
-      ease: 'power3.out',
-      delay: el.matches('.invest-list li:nth-child(2)') ? 0.1 : 0.08,
-      scrollTrigger: { trigger: el, start: 'top 90%', once: true },
-    });
-  });
-}
-
-// ---------- ScrollReveal: the statement sharpens word by word ----------
-function initScrollReveal(el) {
-  if (!el || !hasSplit) return;
-  const { words } = SplitText.create(el, { type: 'words' });
-
-  gsap.fromTo(words, { opacity: 0.1, filter: 'blur(6px)' }, {
-    opacity: 1,
-    filter: 'blur(0px)',
-    ease: 'none',
-    stagger: 0.05,
-    scrollTrigger: { trigger: el, start: 'top 85%', end: 'bottom 55%', scrub: true },
-  });
-}
-
-// ---------- CountUp: stats count in when they reach the screen ----------
-// The final value lives in the HTML, so the real numbers are on screen if
-// this never runs; the tween only rewinds to zero and plays back up.
-function initCountUp() {
-  document.querySelectorAll('[data-count-to]').forEach((el) => {
-    const target = parseFloat(el.dataset.countTo);
-    if (!Number.isFinite(target)) return;
-    const decimals = parseInt(el.dataset.decimals || '0', 10);
-    const prefix = el.dataset.prefix || '';
-    const suffix = el.dataset.suffix || '';
-    const counter = { v: 0 };
-
-    gsap.to(counter, {
-      v: target,
-      duration: 2.2,
-      ease: 'expo.out',
-      scrollTrigger: { trigger: el, start: 'top bottom', once: true },
-      onUpdate: () => { el.textContent = prefix + fmtNum(counter.v, decimals) + suffix; },
-    });
-  });
-}
-
-// ---------- Product screens: dashboard lands flat, phone drifts ----------
-function initShowcase(mm) {
-  mm.add('(min-width: 761px)', () => {
-    gsap.fromTo('.shot-frame-browser',
-      { rotateX: 24, scale: 0.9, y: 40 },
-      {
-        rotateX: 0, scale: 1, y: 0, ease: 'none',
-        scrollTrigger: { trigger: '.showcase-grid', start: 'top 95%', end: 'top 30%', scrub: 0.6 },
-      });
-    // move the whole figure so the caption travels with the phone
-    gsap.fromTo('.shot-mobile', { y: 140 }, {
-      y: -30,
-      ease: 'none',
-      scrollTrigger: { trigger: '.showcase-grid', start: 'top bottom', end: 'bottom top', scrub: 0.6 },
-    });
-  });
-}
-
-// ---------- Architecture: a data packet travels sensor → phone ----------
-function initArchitecture(mm) {
-  const section = document.getElementById('architecture');
-  const flow = document.getElementById('archFlow');
-  if (!flow) return;
-
-  const track = flow.querySelector('.arch-track');
-  const fill = flow.querySelector('.arch-track-fill');
-  const rail = flow.querySelector('.arch-rail');
-  const packet = flow.querySelector('.arch-packet');
-  const steps = Array.from(flow.querySelectorAll('.arch-step'));
-  const nodes = steps.map((s) => s.querySelector('.arch-node'));
-  let vertical = false;
-
-  flow.classList.add('is-animated');
-
-  // Stretch the track from the first node's centre to the last one's
-  const measure = () => {
-    const f = flow.getBoundingClientRect();
-    const centre = (n) => {
-      const r = n.getBoundingClientRect();
-      return [r.left + r.width / 2 - f.left, r.top + r.height / 2 - f.top];
-    };
-    const [ax, ay] = centre(nodes[0]);
-    const [bx, by] = centre(nodes[nodes.length - 1]);
-    vertical = Math.abs(bx - ax) < 2;
-    track.classList.toggle('is-vertical', vertical);
-    Object.assign(track.style, vertical
-      ? { left: `${ax - 1}px`, top: `${ay}px`, width: '2px', height: `${by - ay}px` }
-      : { left: `${ax}px`, top: `${ay - 1}px`, width: `${bx - ax}px`, height: '2px' });
-  };
-  ScrollTrigger.addEventListener('refresh', measure);
-
-  const setActive = (p) => {
-    steps.forEach((s, i) => s.classList.toggle('is-active', p >= i / (steps.length - 1) - 0.01));
-  };
-
-  mm.add({
-    desktop: '(min-width: 901px) and (min-height: 640px)',
-    compact: '(max-width: 900px), (max-height: 639px)',
-    reduce: '(prefers-reduced-motion: reduce)',
-  }, (ctx) => {
-    measure();
-    const { desktop, reduce } = ctx.conditions;
-
-    if (reduce) {
-      setActive(1);
-      return undefined;
-    }
-
-    setActive(0);
-    const scaleProp = vertical ? 'scaleY' : 'scaleX';
-    const moveProp = vertical ? 'yPercent' : 'xPercent';
-
-    const tl = gsap.timeline({
-      defaults: { ease: 'none' },
-      onUpdate: () => setActive(tl.progress()),
-      scrollTrigger: desktop
-        ? {
-          trigger: section,
-          // centre the section while pinned when it fits, otherwise pin at its top
-          start: () => (section.offsetHeight < window.innerHeight ? 'center center' : 'top top'),
-          end: '+=150%',
-          pin: true,
-          // refresh before the triggers below it, so they account for the pin spacer
-          refreshPriority: 1,
-          scrub: 0.8,
-          anticipatePin: 1,
-          invalidateOnRefresh: true,
-        }
-        : { trigger: flow, start: 'top 70%', end: 'bottom 55%', scrub: 0.6 },
-    });
-
-    tl.fromTo(fill, { [scaleProp]: 0 }, { [scaleProp]: 1, duration: 1 }, 0)
-      .fromTo(rail, { [moveProp]: 0 }, { [moveProp]: 100, duration: 1 }, 0)
-      .fromTo(packet, { opacity: 0 }, { opacity: 1, duration: 0.03 }, 0)
-      .to(packet, { opacity: 0, duration: 0.03 }, 0.97);
-
-    return () => {
-      gsap.set([fill, rail, packet], { clearProps: 'all' });
-      steps.forEach((s) => s.classList.remove('is-active'));
-    };
-  });
-}
-
-/* =========================================================
-   Vanta backgrounds (three.js, lazy-loaded)
-   ========================================================= */
-
-function loadScript(src) {
-  return new Promise((resolve, reject) => {
-    const s = document.createElement('script');
-    s.src = src;
-    s.async = true;
-    s.onload = resolve;
-    s.onerror = reject;
-    document.head.appendChild(s);
-  });
-}
-
-function supportsWebGL() {
-  try {
-    const c = document.createElement('canvas');
-    return !!(window.WebGLRenderingContext && (c.getContext('webgl') || c.getContext('experimental-webgl')));
-  } catch (err) {
-    return false;
-  }
-}
-
-function mountVanta(el, effect, options) {
-  const instance = effect({
-    el,
-    mouseControls: canHover,
-    touchControls: false,
-    gyroControls: false,
-    minHeight: 200,
-    minWidth: 200,
-    scale: 1,
-    scaleMobile: 1,
-    ...options,
-  });
-  el.classList.add('has-vanta');
-  requestAnimationFrame(() => el.classList.add('is-visible'));
-  return instance;
-}
-
-async function initVanta() {
-  if (!supportsWebGL()) return;
-  try {
-    await loadScript(VANTA_SRC.three);
-    await loadScript(VANTA_SRC.dots);
-  } catch (err) {
-    return; // the static CSS backgrounds stay in place
-  }
-
-  // Hero: a field of sensors in perspective, rolling gently like terrain
-  mountVanta(document.getElementById('heroBg'), VANTA.DOTS, {
-    color: 0x0071e3,
-    color2: 0x9cc8f5,
-    backgroundColor: 0xffffff,
-    size: 2.2,
-    spacing: 34,
-    showLines: false,
-  });
-}
+}, { rootMargin: '0px 0px -8% 0px' });
+document.querySelectorAll('[data-reveal]').forEach((el) => io.observe(el));
