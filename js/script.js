@@ -9,8 +9,9 @@ window.soilinkReady = true;
 const root = document.documentElement;
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 // <html lang> is set by js/i18n.js; t() picks the string for it.
-const t = (ru, en) => (root.lang === 'en' ? en : ru);
-const fmtNum = (n, decimals) => n.toLocaleString(root.lang, { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+const t = (ru, en, kk) => ({ en, kk }[root.lang] || ru);
+// Kazakh uses the Russian number format (24,3); browsers often lack kk locale data.
+const fmtNum = (n, decimals) => n.toLocaleString(root.lang === 'en' ? 'en' : 'ru', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
 
 document.getElementById('year').textContent = new Date().getFullYear();
 
@@ -20,7 +21,7 @@ const mobileNav = document.getElementById('mobileNav');
 const setNav = (open) => {
   mobileNav.classList.toggle('open', open);
   navToggle.setAttribute('aria-expanded', String(open));
-  navToggle.setAttribute('aria-label', open ? t('Закрыть меню', 'Close menu') : t('Открыть меню', 'Open menu'));
+  navToggle.setAttribute('aria-label', open ? t('Закрыть меню', 'Close menu', 'Мәзірді жабу') : t('Открыть меню', 'Open menu', 'Мәзірді ашу'));
 };
 navToggle.addEventListener('click', () => setNav(!mobileNav.classList.contains('open')));
 mobileNav.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => setNav(false)));
@@ -38,7 +39,7 @@ pitchForm.addEventListener('submit', async (event) => {
   }
 
   submitBtn.disabled = true;
-  formNote.textContent = t('Отправка…', 'Sending…');
+  formNote.textContent = t('Отправка…', 'Sending…', 'Жіберілуде…');
 
   try {
     const response = await fetch(pitchForm.action, {
@@ -47,13 +48,13 @@ pitchForm.addEventListener('submit', async (event) => {
       headers: { Accept: 'application/json' },
     });
     if (response.ok) {
-      formNote.textContent = t('Спасибо! Мы свяжемся с вами в ближайшее время и вышлем Pitch Deck.', 'Thank you! We’ll be in touch shortly and send you the pitch deck.');
+      formNote.textContent = t('Спасибо! Мы свяжемся с вами в ближайшее время и вышлем Pitch Deck.', 'Thank you! We’ll be in touch shortly and send you the pitch deck.', 'Рахмет! Жақын арада сізбен байланысып, Pitch Deck жібереміз.');
       pitchForm.reset();
     } else {
-      formNote.textContent = t('Не удалось отправить заявку. Попробуйте ещё раз или напишите нам напрямую.', 'Couldn’t send your request. Please try again or contact us directly.');
+      formNote.textContent = t('Не удалось отправить заявку. Попробуйте ещё раз или напишите нам напрямую.', 'Couldn’t send your request. Please try again or contact us directly.', 'Өтінім жіберілмеді. Қайталап көріңіз немесе бізге тікелей жазыңыз.');
     }
   } catch (err) {
-    formNote.textContent = t('Не удалось отправить заявку — проверьте соединение и попробуйте снова.', 'Couldn’t send your request — check your connection and try again.');
+    formNote.textContent = t('Не удалось отправить заявку — проверьте соединение и попробуйте снова.', 'Couldn’t send your request — check your connection and try again.', 'Өтінім жіберілмеді — байланысты тексеріп, қайталап көріңіз.');
   } finally {
     submitBtn.disabled = false;
   }
